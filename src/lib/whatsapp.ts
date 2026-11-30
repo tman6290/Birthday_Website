@@ -5,7 +5,7 @@ import { siteUrl } from "./qr";
 /**
  * WhatsApp Cloud API (Meta). Messages to guests are pre-approved "utility"
  * templates created in WhatsApp Manager. Both templates take:
- *   header: an image (the guest's QR pass, fetched by Meta from our public QR route)
+ *   header: an image (the access card with the guest's QR, fetched by Meta from /api/pass/<token>/card)
  *   body:   {{1}} = guest's first name
  *   button: a URL button "https://<site>/p/{{1}}" where {{1}} = pass token
  */
@@ -37,7 +37,7 @@ export function buildTemplateMessage(
       components: [
         {
           type: "header",
-          parameters: [{ type: "image", image: { link: `${siteUrl()}/api/pass/${guest.token}/qr` } }],
+          parameters: [{ type: "image", image: { link: `${siteUrl()}/api/pass/${guest.token}/card` } }],
         },
         { type: "body", parameters: [{ type: "text", text: guest.firstName }] },
         { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: guest.token }] },

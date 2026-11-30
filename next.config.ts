@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // The card route reads this image from disk; make sure it ships with the function.
+  outputFileTracingIncludes: {
+    "/api/pass/*/card": ["./src/assets/access-card.jpg"],
+  },
   turbopack: {
     rules: {
       "*.css": {
