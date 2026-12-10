@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Funsho at 50 · Royal Heritage",
     description: "Wednesday 30 December 2026 · Brava Event Center, Ikeja",
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Funsho at 50 invitation" }],
+    images: [{ url: "/og-card.jpg", width: 1200, height: 630, alt: "Funsho at 50 access card" }],
     type: "website",
   },
   robots: { index: false, follow: false },

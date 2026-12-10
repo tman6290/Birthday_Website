@@ -1,8 +1,6 @@
 export const event = {
   celebrant: "Funsho",
   theme: "Royal Heritage",
-  /** No new acceptances once this many guests are attending. */
-  capacity: 400,
   /** WhatsApp reminders go out from this date (Lagos time) until the day before the event. */
   reminderDate: "2026-12-25",
   eventDate: "2026-12-30",

@@ -6,7 +6,7 @@ The flow, and nothing more:
 
 1. A guest opens the link from WhatsApp and sees an animated invitation.
 2. They accept or decline.
-3. Accepting asks for name, phone and how they'll arrive. After 400 acceptances the link shows "This event is full".
+3. Accepting asks for name, phone and how they'll arrive. Only WhatsApp numbers on the guest list (table `invitees`) can accept; any other number sees "This number isn't on the guest list."
 4. They get a QR entry pass on screen and on WhatsApp, and a WhatsApp reminder 5 days before. No email: Funsho sends the invitation link from her own WhatsApp.
 5. At the door, staff scan the QR to confirm the guest and mark them as arrived.
 6. The organiser sees and prints the guest list with the number of cars to park.

@@ -8,7 +8,7 @@ import { btnPrimary } from "./respond-buttons";
 import { useRsvp, type SheetKind } from "./rsvp-context";
 
 const GENERIC_ERROR = "Something went wrong. Please try again.";
-const FULL = "This event is full.";
+const NOT_LISTED = "This number isn't on the guest list.";
 
 type Errors = Record<string, string | undefined>;
 
@@ -224,8 +224,10 @@ function AcceptForm({ titleRef }: { titleRef: React.RefObject<HTMLHeadingElement
           fullName: parsed.data.fullName,
           whatsappSent: Boolean(data.whatsappSent),
         });
-      } else if (data.full) {
-        setErrors({ form: FULL });
+      } else if (data.notListed) {
+        const errs = { phone: NOT_LISTED };
+        setErrors(errs);
+        focusFirstError(errs);
       } else if (status === 400 && data.errors && Object.keys(data.errors).length) {
         const errs = data.errors as Errors;
         setErrors(errs);

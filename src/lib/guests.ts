@@ -1,6 +1,5 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { event } from "@/config/event";
 import { db } from "./db";
 import { arrivalLabel, type Arrival } from "./rsvp-schema";
 
@@ -20,29 +19,34 @@ export type Guest = {
 
 export const newToken = () => randomBytes(16).toString("base64url");
 
+/** Last 10 digits, so 0803…, 803…, 234803… and +234803… all match the same invitee. */
+export const matchKey = (phone: string) => phone.replace(/\D/g, "").slice(-10);
+
+/** The guest-list entry for this WhatsApp number, or null if it isn't on the list. */
+export async function findInvitee(phone: string) {
+  const key = matchKey(phone);
+  if (key.length < 10) return null;
+  const rows = (await db()`select phone, name from invitees where match_key = ${key} limit 1`) as {
+    phone: string;
+    name: string;
+  }[];
+  return rows[0] ?? null;
+}
+
 /**
- * Saves an acceptance, keyed on phone number. A phone already on the list is
- * updated and keeps its token. A new phone is only added while fewer than
- * `capacity` guests are attending; returns null when the event is full.
+ * Saves an acceptance, keyed on the guest list's copy of the phone number (so
+ * the WhatsApp pass goes to a correctly formatted number). A phone that has
+ * already replied is updated and keeps its token. Returns null when the number
+ * isn't on the guest list.
  */
 export async function saveAttending(input: { fullName: string; phone: string; arrival: Arrival }) {
+  const invitee = await findInvitee(input.phone);
+  if (!invitee) return null;
   const needsParking = input.arrival === "self_drive" || input.arrival === "driver";
 
-  const updated = (await db()`
-    update guests set
-      response = 'attending',
-      full_name = ${input.fullName},
-      arrival = ${input.arrival},
-      needs_parking = ${needsParking}
-    where phone = ${input.phone}
-    returning *
-  `) as Guest[];
-  if (updated[0]) return updated[0];
-
-  const inserted = (await db()`
+  const saved = (await db()`
     insert into guests (token, response, full_name, phone, arrival, needs_parking)
-    select ${newToken()}, 'attending', ${input.fullName}, ${input.phone}, ${input.arrival}, ${needsParking}
-    where (select count(*) from guests where response = 'attending') < ${event.capacity}
+    values (${newToken()}, 'attending', ${input.fullName}, ${invitee.phone}, ${input.arrival}, ${needsParking})
     on conflict (phone) where phone is not null
     do update set
       response = 'attending',
@@ -51,7 +55,7 @@ export async function saveAttending(input: { fullName: string; phone: string; ar
       needs_parking = excluded.needs_parking
     returning *
   `) as Guest[];
-  return inserted[0] ?? null;
+  return saved[0] ?? null;
 }
 
 export async function saveDeclined(fullName: string) {
@@ -59,13 +63,6 @@ export async function saveDeclined(fullName: string) {
     insert into guests (token, response, full_name)
     values (${newToken()}, 'declined', ${fullName})
   `;
-}
-
-export async function isFull() {
-  const rows = (await db()`
-    select count(*)::int as attending from guests where response = 'attending'
-  `) as { attending: number }[];
-  return rows[0].attending >= event.capacity;
 }
 
 /**

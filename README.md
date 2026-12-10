@@ -4,7 +4,7 @@ Guest website for Funsho's 50th birthday. Royal Heritage. Wednesday 30 December 
 
 ## How it works
 
-Funsho sends the link to her guests on WhatsApp. Guests open it, open the invitation, and accept or decline. Accepting asks for name, WhatsApp number and how they'll arrive, then shows a QR entry pass and sends it to their WhatsApp. Five days before the event, everyone attending gets a WhatsApp reminder. Replying again with the same number shows the same pass and sends it again. Once 400 guests have accepted, the link shows "This event is full".
+Funsho sends the link to her guests on WhatsApp. Guests open it, open the invitation, and accept or decline. Accepting asks for name, WhatsApp number and how they'll arrive, then shows a QR entry pass and sends it to their WhatsApp. Five days before the event, everyone attending gets a WhatsApp reminder. Replying again with the same number shows the same pass and sends it again. Only numbers on the guest list can accept. The list lives in the `invitees` table; load it with `npm run invitees:import -- path/to/invitees.json` (an array of `{ "name", "phones": ["+234…"] }`, kept out of the repo because it holds personal numbers). Numbers match on their last 10 digits, so guests can type 0803…, 803… or +234803….
 
 At the entrance, staff open `/door` on a phone, sign in as `door1` or `door2`, and scan the pass. The screen shows the guest's name and an Admit button, or warns if the pass was already used or isn't on the list.
 
@@ -12,7 +12,7 @@ The organiser signs in to `/admin` as `host` to see who's coming, how many cars 
 
 ## Cost
 
-Vercel Hobby and Neon's free tier cost nothing. WhatsApp messages are paid to Meta directly, about ₦14 each as utility messages: one pass per guest plus one reminder, so roughly ₦11,000 for 400 guests.
+Vercel Hobby and Neon's free tier cost nothing. WhatsApp messages are paid to Meta directly, about ₦14 each as utility messages: one pass per guest plus one reminder, so roughly ₦8,300 for 300 guests.
 
 ## Setup
 
@@ -35,7 +35,7 @@ npm run dev
 | `CRON_SECRET` | Any long random string. Vercel Cron uses it to call `/api/cron/whatsapp` |
 | `WHATSAPP_TEST_TO` | Optional, local only: your number for `npm run whatsapp:test` |
 
-The guest limit is `capacity` and the reminder date is `reminderDate`, both in `src/config/event.ts`.
+The reminder date is `reminderDate` in `src/config/event.ts`.
 
 ## WhatsApp templates
 

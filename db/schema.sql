@@ -22,3 +22,12 @@ create table if not exists whatsapp_events (
   errors jsonb,
   created_at timestamptz not null default now()
 );
+
+-- The guest list: only these WhatsApp numbers can accept. match_key is the
+-- last 10 digits, so 0803…, 803… and +234803… all find the same entry.
+create table if not exists invitees (
+  phone text primary key,
+  name text not null,
+  match_key text not null
+);
+create index if not exists invitees_match_key on invitees (match_key);

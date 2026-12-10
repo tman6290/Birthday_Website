@@ -8,7 +8,6 @@
 export const event = {
   celebrant: "Funsho",
   theme: "Royal Heritage",
-  capacity: 400,
   dateLabel: "Wednesday, 30 December 2026",
   programme: [
     { kicker: "An intimate hour of", title: "Hymns, Praise & Thanksgiving", time: "12:00 noon – 1:00 pm" },
@@ -34,7 +33,7 @@ export const event = {
 
 ### `/` The invitation
 
-When `capacity` guests are attending, `/` shows a full page instead: Nº 50 · Celebrating · Funsho, then "This event is full", the two contacts as tap-to-call links, and the footer band.
+Only guests on the list can accept. The list is the `invitees` table (phone in international format, name, and `match_key` = last 10 digits of the phone).
 
 **Intro overlay** (envelope animation, see DESIGN.md). Ends on the invitation card:
 
@@ -142,7 +141,7 @@ create unique index if not exists guests_phone_key on guests (phone) where phone
 - Phone: strip spaces. `0803...` (11 digits) becomes `+234803...`.
 - `needs_parking` is true for `self_drive` and `driver`.
 - Same phone accepting twice: update the existing row and keep its token.
-- A new acceptance is refused once `capacity` guests are attending (declines don't count). The route returns `{ ok: false, full: true }`.
+- An acceptance is refused when the WhatsApp number's last 10 digits match no invitee. The route returns 403 `{ ok: false, notListed: true }` and the form shows "This number isn't on the guest list." under the WhatsApp number field. The guest is saved with the guest list's copy of the number, so the pass goes to a correctly formatted number.
 - Token: 16 random bytes, base64url. The QR contains `${NEXT_PUBLIC_SITE_URL}/p/${token}` and nothing else.
 - `GET /api/pass/[token]/qr` returns the QR PNG.
 - `POST /api/checkin` with `{ token }`, staff only. If already checked in, return the existing time.

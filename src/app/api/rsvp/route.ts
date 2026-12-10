@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     }
 
     const guest = await saveAttending(data);
-    if (!guest) return Response.json({ ok: false, full: true, errors: {} }, { status: 409 });
+    if (!guest) return Response.json({ ok: false, notListed: true, errors: {} }, { status: 403 });
 
     // Send the pass to WhatsApp after saving. A failure here doesn't fail the
     // RSVP: the pass is on screen, and the daily job retries unsent passes.
